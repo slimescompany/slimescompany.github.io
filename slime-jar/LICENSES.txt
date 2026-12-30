@@ -1,0 +1,4 @@
+Slime Jar ASMR - third-party materials
+Font: Poppins, Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins), SIL Open Font License 1.1, https://openfontlicense.org
+Sounds: "40 CC0 water / splash / slime SFX" by rubberduck, CC0, https://opengameart.org/content/40-cc0-water-splash-slime-sfx (trimmed, leveled and pitched)
+Music: "Lofi Hip Hop Loop" by omfgdude, CC0, https://opengameart.org/content/lofi-hip-hop-loop (leveled)
