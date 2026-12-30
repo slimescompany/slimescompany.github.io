@@ -462,12 +462,12 @@ function drawHud(d) {
   $('hud').style.setProperty('--s', SKINS[S.skin].c);
   $('shots').innerHTML = Array.from({ length: Math.max(G.maxS, G.shots) }, (_, i) => `<i class="${i < G.shots ? '' : 'o'}"></i>`).join('');
 }
-function show(id) { for (const i of ['menu', 'pick', 'over', 'skin']) $(i).classList.toggle('on', i === id); $('hud').hidden = !(G && (!id || id === 'pick')); if (id) $(id).scrollTop = 0; }
+function show(id) { for (const i of ['menu', 'pick', 'over', 'skin']) $(i).classList.toggle('on', i === id); $('hud').hidden = !(G && !id); if (id) $(id).scrollTop = 0; }
 function icon(k, el) { // dibujo de cada mejora
   const c = document.createElement('canvas'); c.width = c.height = 186; const g = c.getContext('2d'); g.scale(3, 3); g.translate(31, 31);
   const sk = SKINS[S.skin], jel = (n, X, Y, s = 1) => { g.save(); g.translate(X, Y); g.scale(s, s); drawJelly(g, n); g.restore(); }, sl = (X, Y, r, q = 0) => { g.save(); g.translate(X, Y); drawSlime(g, sk, r, q); g.restore(); };
   const arr = (X, Y, a, col) => { g.save(); g.translate(X, Y); g.rotate(a); g.beginPath(); g.moveTo(0, -12); g.lineTo(9, 0); g.lineTo(4, 0); g.lineTo(4, 10); g.lineTo(-4, 10); g.lineTo(-4, 0); g.lineTo(-9, 0); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); g.fillStyle = col; g.fill(); g.restore(); };
-  ({ val() { jel(0, -7, 5, 1.2); arr(18, -8, 0, '#b9f03a'); }, size() { sl(0, 6, 23, .05); }, bomb() { jel('bomb', -9, 8, 1); jel('bomb', 11, -4, .9); }, gold() { jel('star', -9, 6, 1.05); jel('star', 12, -8, .8); },
+  ({ val() { jel(0, -7, 5, 1.2); arr(18, -8, 0, '#b9f03a'); }, size() { sl(1, 4, 18, .04); }, bomb() { jel('bomb', -9, 8, 1); jel('bomb', 11, -4, .9); }, gold() { jel('star', -9, 6, 1.05); jel('star', 12, -8, .8); },
     floor() { sl(0, -8, 14, -.12); g.beginPath(); g.roundRect(-26, 16, 52, 11, 5); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#ff9b3d'; g.fill(); }, boing() { sl(-5, 8, 15, -.15); arr(19, -8, 0, '#46dcff'); },
     split() { sl(-14, 5, 12); sl(14, 5, 12); }, zap() { g.beginPath(); for (const p of [[6, -27], [-15, 4], [-2, 3], [-8, 27], [16, -7], [3, -6]]) g.lineTo(...p); g.closePath(); g.lineWidth = 6; g.lineJoin = 'round'; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#ffe95c'; g.fill(); },
     mag() { sl(-13, 9, 13); jel(2, 17, -14, .8); g.setLineDash([4, 5]); g.lineWidth = 3; g.strokeStyle = INK; g.beginPath(); g.moveTo(-6, -10); g.quadraticCurveTo(-2, -20, 5, -17); g.stroke(); },
@@ -524,7 +524,7 @@ function gameOver() {
 }
 $('rev').onclick = async () => {
   if (st !== 'over' || G.rev) return; $('rev').disabled = true; const ok = await Plat.rewarded('slime-extra-launch-1');
-  if (!ok) { $('rev').textContent = T('noad'); return; }
+  if (!ok) { $('rev').textContent = T('noad'); const g = G; setTimeout(() => { if (G === g && st === 'over' && !G.rev) { $('rev').textContent = T(Plat.noAds ? 'revF' : 'rev'); $('rev').disabled = false; } }, 2500); return; }
   G.rev = true; G.shots = 1; regrow(1); special(); ready(); show();
 };
 let busy = false;
@@ -547,8 +547,8 @@ function jars() {
 function skins() {
   $('sT').textContent = T('slimes'); $('sP').textContent = ''; $('skins').className = '';
   $('skins').replaceChildren(...SKINS.map((k, i) => {
-    const ok = jarsN() >= k.need, b = document.createElement('button'), c = document.createElement('canvas'); c.width = 210; c.height = 186; const g = c.getContext('2d'); g.scale(3, 3); g.translate(35, 40);
-    drawSlime(g, ok ? k : { ...k, c: '#5d2b52', d: '#4a1f41' }, 19); b.className = ok ? (S.skin === i ? 'sel' : '') : 'lock'; b.disabled = !ok;
+    const ok = jarsN() >= k.need, b = document.createElement('button'), c = document.createElement('canvas'); c.width = 210; c.height = 186; const g = c.getContext('2d'); g.scale(3, 3); g.translate(36, 38);
+    drawSlime(g, ok ? k : { ...k, c: '#5d2b52', d: '#4a1f41' }, 18); b.className = ok ? (S.skin === i ? 'sel' : '') : 'lock'; b.disabled = !ok;
     b.innerHTML = `<span>${k[lang]}</span><small>${ok ? (k.up ? UPS[k.up][lang][0] : '') : T('left', k.need)}</small>`; b.prepend(c);
     b.onclick = () => { S.skin = i; softCols = null; sfx.star(); save(); skins(); }; return b;
   }));
@@ -630,7 +630,7 @@ function tick(d) {
     if (st === 'fly') {
       // cámara lenta cuando el último slime está por caer y aún queda un salto
       // las primeras veces casi se detiene para enseñar a presionar
-      const teach = S.taps < 3, L = G.sl.filter(s => s.y > H - 230 && s.vy > 0).length, low = L && L >= G.sl.length * (teach ? .5 : 1);
+      const teach = S.taps < 3, L = G.sl.filter(s => s.y > H - 230 && s.y < H - 45 && s.vy > 0).length, low = L && L >= G.sl.length * (teach ? .5 : 1) && (G.wt = (G.wt || 0) + d) < 5; if (!low && !L) G.wt = 0;
       G.low = low && G.bo > 0; slow += ((G.low ? teach ? .05 : .32 : 1) - slow) * Math.min(1, d * 14);
       if (stop > 0) stop -= d; else { acc += Math.min(d, .05) * slow; while (acc > 1 / 120) { acc -= 1 / 120; physics(1 / 120); } }
       if (!G.sl.length && !G.q.length) endShot();
