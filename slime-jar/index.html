@@ -268,19 +268,30 @@ function drawJelly(g, k) {
     g.strokeStyle = INK; g.lineWidth = 4; g.lineCap = 'round'; for (const y of [-1, 6]) { g.beginPath(); g.moveTo(-6, y); g.lineTo(0, y - 6); g.lineTo(6, y); g.stroke(); }
   }
 }
+// Silueta propia: cúpula con base derretida (unidades de radio)
+const SHAPE = [[-1.24, .66], [-1.3, .4, -.98, .42, -.92, .02], [-.86, -.74, -.52, -1.02, 0, -1.02], [.52, -1.02, .86, -.74, .92, .02], [.98, .42, 1.3, .4, 1.24, .66], [1.16, .9, .84, .68, .6, .82], [.38, .96, .2, .74, -.06, .86], [-.32, .98, -.46, .76, -.72, .84], [-.98, .92, -1.18, .88, -1.24, .66]];
+function slimePath(g, r) { g.beginPath(); g.moveTo(SHAPE[0][0] * r, SHAPE[0][1] * r); for (const c of SHAPE.slice(1)) g.bezierCurveTo(...c.map(v => v * r)); g.closePath(); }
+function kawaii(g, r, open, dx, dy, smile, sp = .4) { // ojos con doble brillo, mejillas y sonrisa
+  g.fillStyle = '#ff5f8fa0'; for (const q of [-1, 1]) { g.beginPath(); g.ellipse(q * r * (sp + .2) + dx * .8, dy + r * .25, r * .13, r * .075, 0, 0, TAU); g.fill(); }
+  for (const q of [-1, 1]) {
+    const X = q * r * sp + dx, Y = dy; g.fillStyle = INK; g.beginPath(); g.ellipse(X, Y, r * .165, r * .2 * open + r * .015, 0, 0, TAU); g.fill();
+    if (open > .5) { g.fillStyle = '#fff'; g.beginPath(); g.arc(X - r * .05, Y - r * .075, r * .07, 0, TAU); g.arc(X + r * .06, Y + r * .08, r * .035, 0, TAU); g.fill(); }
+  }
+  if (smile > .3) { g.fillStyle = '#7a1f3d'; g.beginPath(); g.ellipse(dx, dy + r * .27, r * .13, r * .16 * smile, 0, 0, TAU); g.fill(); }
+  else { g.strokeStyle = INK; g.lineWidth = r * .065; g.lineCap = 'round'; g.beginPath(); g.arc(dx, dy + r * .15, r * .12, .35, Math.PI - .35); g.stroke(); }
+}
 function drawSlime(g, sk, r, sq = 0, blink = 1, lx = 0, ly = 0) { // sq>0 aplastado, <0 estirado
   const a = 1 + sq, b = 1 - sq * .8;
   g.save(); g.scale(a, b);
   const back = sk.acc;
   g.lineJoin = 'round'; g.strokeStyle = INK;
   if (back === 'horn') { g.fillStyle = '#ffe3b0'; g.lineWidth = r * .16; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * r * .75, -r * .4); g.quadraticCurveTo(s * r * 1.15, -r * .9, s * r * .8, -r * 1.35); g.quadraticCurveTo(s * r * .65, -r * .9, s * r * .25, -r * .75); g.closePath(); g.stroke(); g.fill(); } }
-  g.beginPath(); g.moveTo(-r * 1.08, r * .45); g.bezierCurveTo(-r * 1.15, -r * .75, -r * .55, -r * 1.02, 0, -r * 1.02); g.bezierCurveTo(r * .55, -r * 1.02, r * 1.15, -r * .75, r * 1.08, r * .45); g.bezierCurveTo(r * 1.02, r * .98, -r * 1.02, r * .98, -r * 1.08, r * .45); g.closePath();
+  slimePath(g, r);
   g.lineWidth = Math.max(3.5, r * .26); g.stroke(); g.fillStyle = vol(g, sk.c, sk.d, r * 1.05); g.fill();
-  g.save(); g.clip(); g.strokeStyle = '#ffffff66'; g.lineWidth = r * .13; g.beginPath(); g.ellipse(0, 0, r * .92, r * .72, 0, .5, 1.9); g.stroke();
+  g.save(); g.clip(); g.strokeStyle = '#ffffff66'; g.lineWidth = r * .13; g.beginPath(); g.ellipse(0, r * .05, r * .95, r * .62, 0, .5, 1.5); g.stroke(); g.fillStyle = '#ffffff55'; if (r > 16) for (const [X, Y, q] of [[.5, -.45, .09], [.68, -.1, .06], [-.66, .3, .08], [.3, .5, .07]]) { g.beginPath(); g.arc(X * r, Y * r, q * r, 0, TAU); g.fill(); }
   if (back === 'drip') { g.fillStyle = '#fff0b8'; g.beginPath(); g.moveTo(-r * 1.2, -r * 1.2); g.lineTo(r * 1.2, -r * 1.2); g.lineTo(r * 1.2, -r * .5); for (let i = 0; i < 5; i++) { const X = r * (1 - i * .48); g.quadraticCurveTo(X, -r * (i % 2 ? .1 : .45), X - r * .24, -r * .55); } g.fill(); }
   g.fillStyle = '#ffffffe8'; g.beginPath(); g.ellipse(-r * .5, -r * .55, r * .28, r * .15, -.7, 0, TAU); g.fill(); g.restore();
-  eyes(g, r * 1.1, blink, lx * r * .18, r * .02 + ly * r * .16);
-  g.fillStyle = '#7a1f3d'; g.beginPath(); g.ellipse(lx * r * .18, r * .38 + ly * r * .16, r * .2, r * (.1 + Math.max(0, -sq) * .5), 0, 0, TAU); g.fill();
+  kawaii(g, r, blink, lx * r * .14, ly * r * .12 - r * .02, Math.max(0, -sq) * 3);
   g.lineWidth = Math.max(1.5, r * .12); g.strokeStyle = INK;
   g.translate(0, -r);
   const S1 = f => { f(); g.stroke(); g.fill(); };
@@ -537,8 +548,11 @@ function skins() {
 }
 
 // ---------- Slime blando: se estira, se aplasta y tiembla ----------
-const NB = 44, soft = { p: [], g: null, X: 0, Y: 0, R: 80, sq: 0 };
-for (let i = 0; i < NB; i++) { const a = i / NB * TAU, c = Math.cos(a), q = Math.sin(a); soft.p.push({ rx: c * 1.12, ry: q > 0 ? q * .74 : q * .98, x: 0, y: 0, vx: 0, vy: 0 }); }
+const NB = 64, soft = { p: [], g: null, X: 0, Y: 0, R: 80, sq: 0 }, at = f => Math.round(f * NB);
+{ // puntos del borde, repartidos por ángulo sobre la silueta
+  const L = []; let a = SHAPE[0]; for (const c of SHAPE.slice(1)) { for (let k = 1; k <= 30; k++) { const u = k / 30, w = 1 - u, f = o => w ** 3 * a[o] + 3 * w * w * u * c[o] + 3 * w * u * u * c[o + 2] + u ** 3 * c[o + 4]; L.push([f(0), f(1)]); } a = [c[4], c[5]]; }
+  for (let i = 0; i < NB; i++) { const q = i / NB * TAU; let b, m = 9; for (const p of L) { let d = Math.abs(Math.atan2(p[1], p[0]) - (q > Math.PI ? q - TAU : q)); d = Math.min(d, TAU - d); if (d < m) { m = d; b = p; } } soft.p.push({ rx: b[0] * .98, ry: b[1] * .98, x: 0, y: 0, vx: 0, vy: 0 }); }
+}
 for (let i = 0; i < 22; i++) (soft.in ||= []).push({ x: rnd(-.8, .8), y: rnd(-.6, .55), r: rnd(.018, .06), b: i % 3 });
 function softPlace() { const b = $('gap').getBoundingClientRect(); soft.top = b.y; soft.X = b.x + b.width / 2; soft.R = Math.min(b.width * .36, b.height * .42); soft.Y = b.y + b.height * .56; }
 const loc = e => [(e.clientX - soft.X) / soft.R, (e.clientY - soft.Y) / soft.R];
@@ -568,7 +582,7 @@ function softTick(d) {
   for (let q = 0; q < n; q++) {
     const o = P.map(p => [p.x, p.y]);
     P.forEach((p, i) => {
-      const a = o[(i + 1) % NB], b = o[(i + NB - 1) % NB]; let fx = -p.x * 70 + ((a[0] + b[0]) / 2 - p.x) * 900, fy = -p.y * 70 + ((a[1] + b[1]) / 2 - p.y) * 900;
+      const a = o[(i + 1) % NB], b = o[(i + NB - 1) % NB]; let fx = -p.x * 70 + ((a[0] + b[0]) / 2 - p.x) * 1700, fy = -p.y * 70 + ((a[1] + b[1]) / 2 - p.y) * 1700;
       if (g) { const w = g.w[i], dx = g.x - g.X, dy = g.y - g.Y; fx += (dx * w - p.x) * 2600 * w; fy += (dy * w - p.y) * 2600 * w; const inr = 1 - Math.min(1, Math.hypot(dx, dy)); fx += p.rx * inr * 6 * (1 - w); fy -= p.ry * inr * 9 * w; }
       p.vx = (p.vx + fx * h) * Math.exp(-4.2 * h); p.vy = (p.vy + fy * h) * Math.exp(-4.2 * h); p.x += p.vx * h; p.y += p.vy * h;
     });
@@ -581,18 +595,19 @@ function drawSoft(sk, g = x, X0 = soft.X * dpr, Y0 = soft.Y * dpr, R = soft.R * 
   const path = () => { g.beginPath(); for (let i = 0; i < NB; i++) { const a = q[i], b = q[(i + 1) % NB]; g[i ? 'quadraticCurveTo' : 'moveTo'](...(i ? [...a, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2])); } g.quadraticCurveTo(...q[0], (q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2); g.closePath(); };
   if (!wow) { g.fillStyle = '#0b4a8f60'; g.beginPath(); g.ellipse(0, .8, 1.15, .13, 0, 0, TAU); g.fill(); }
   path(); g.lineJoin = 'round'; g.lineWidth = .15; g.strokeStyle = INK; g.stroke(); g.fillStyle = vol(g, sk.c, sk.d, 1.1); g.fill(); g.save(); g.clip();
-  g.strokeStyle = '#ffffff70'; g.lineCap = 'round'; g.lineWidth = .09; g.beginPath(); for (let i = 4; i < 13; i++) g.lineTo(q[i][0] * .86, q[i][1] * .84); g.stroke();
-  for (const b of soft.in) { let wx = 0, wy = 0, W0 = 0; for (let i = 0; i < NB; i += 4) { const p = P[i], w = 1 / ((p.rx - b.x) ** 2 + (p.ry - b.y) ** 2 + .1); wx += p.x * w; wy += p.y * w; W0 += w; } g.beginPath(); g.arc(b.x + wx / W0, b.y + wy / W0 + Math.sin(t + b.x * 9) * .02, b.r, 0, TAU); if (b.b) { g.fillStyle = '#ffffff55'; g.fill(); } else { g.strokeStyle = '#ffffff90'; g.lineWidth = .015; g.stroke(); } }
+  g.strokeStyle = '#ffffff70'; g.lineCap = 'round'; g.lineWidth = .09; g.beginPath(); for (let i = at(.1); i < at(.27); i++) g.lineTo(q[i][0] * .84, q[i][1] * .8); g.stroke();
+  for (const b of soft.in) { let wx = 0, wy = 0, W0 = 0; for (let i = 0; i < NB; i += 6) { const p = P[i], w = 1 / ((p.rx - b.x) ** 2 + (p.ry - b.y) ** 2 + .1); wx += p.x * w; wy += p.y * w; W0 += w; } g.beginPath(); g.arc(b.x + wx / W0, b.y + wy / W0 + Math.sin(t + b.x * 9) * .02, b.r, 0, TAU); if (b.b) { g.fillStyle = '#ffffff55'; g.fill(); } else { g.strokeStyle = '#ffffff90'; g.lineWidth = .015; g.stroke(); } }
   // brillo que sigue el borde de arriba a la izquierda
-  g.strokeStyle = '#fffffff0'; g.lineCap = 'round'; g.lineWidth = .15; g.beginPath(); for (let i = 26; i < 31; i++) g.lineTo(q[i][0] * .8, q[i][1] * .8); g.stroke(); g.beginPath(); g.arc(q[33][0] * .8, q[33][1] * .8, .05, 0, TAU); g.fillStyle = '#ffffffc8'; g.fill(); g.restore();
+  g.strokeStyle = '#fffffff0'; g.lineCap = 'round'; g.lineWidth = .15; g.beginPath(); for (let i = at(.6); i < at(.7); i++) g.lineTo(q[i][0] * .8, q[i][1] * .8); g.stroke(); g.beginPath(); g.arc(q[at(.75)][0] * .8, q[at(.75)][1] * .8, .05, 0, TAU); g.fillStyle = '#ffffffc8'; g.fill(); g.restore();
   const ex = soft.mx * 1.5, ey = soft.my * 1.5 + .02, hold = !!soft.g && !wow;
-  if (wow) { // cara de sorpresa para la portada
+  if (wow) { g.fillStyle = '#ff5f8fb0'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * .7 + ex, ey + .34, .14, .08, 0, 0, TAU); g.fill(); } // cara de sorpresa para la portada
     for (const s of [-1, 1]) { g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = .06; g.beginPath(); g.ellipse(s * .37 + ex, ey - .02, .24, .29, 0, 0, TAU); g.stroke(); g.fill(); g.fillStyle = INK; g.beginPath(); g.arc(s * .37 + ex + .05, ey - .08, .12, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(s * .37 + ex + .01, ey - .13, .045, 0, TAU); g.fill(); }
     g.fillStyle = '#7a1230'; g.beginPath(); g.ellipse(ex, ey + .47, .2, .19, 0, 0, TAU); g.lineWidth = .06; g.stroke(); g.fill(); g.save(); g.clip(); g.fillStyle = '#ff6f8f'; g.beginPath(); g.ellipse(ex, ey + .64, .17, .12, 0, 0, TAU); g.fill(); g.restore(); return;
   }
-  g.fillStyle = g.strokeStyle = INK; g.lineWidth = .06;
-  for (const s of [-1, 1]) { g.beginPath(); if (hold) { g.moveTo(s * .5 + ex, ey - .1); g.lineTo(s * .3 + ex, ey); g.lineTo(s * .5 + ex, ey + .1); g.stroke(); } else { g.ellipse(s * .38 + ex, ey, .1, (t % 3.4) > .12 ? .15 : .02, 0, 0, TAU); g.fill(); if ((t % 3.4) > .12) { g.fillStyle = '#fff'; g.beginPath(); g.arc(s * .38 + ex - .03, ey - .06, .042, 0, TAU); g.fill(); g.fillStyle = INK; } } }
-  g.fillStyle = '#7a1f3d'; g.beginPath(); g.ellipse(ex, ey + .3, hold ? .17 : .12, hold ? .15 : .07, 0, 0, TAU); g.fill();
+  if (!hold) { kawaii(g, 1.05, (t % 3.4) > .12 ? 1 : .08, ex, ey - .02, 0, .4); return; }
+  g.fillStyle = '#ff5f8fa0'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * .64 + ex * .9, ey + .25, .14, .08, 0, 0, TAU); g.fill(); }
+  g.strokeStyle = INK; g.lineWidth = .065; g.lineCap = 'round'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * .52 + ex, ey - .11); g.lineTo(s * .3 + ex, ey); g.lineTo(s * .52 + ex, ey + .11); g.stroke(); }
+  g.fillStyle = '#7a1f3d'; g.beginPath(); g.ellipse(ex, ey + .3, .16, .14, 0, 0, TAU); g.fill();
 }
 
 // ---------- Entrada: táctil, mouse y teclado ----------
